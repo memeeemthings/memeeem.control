@@ -1,0 +1,3 @@
+_pyche__/*.pyc
+.env
+venv/
