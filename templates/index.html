@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Compare a resume with a job description and discover matching and missing skills.">
+  <title>Resume Match Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <main class="shell">
+    <nav class="nav">
+      <a class="brand" href="/"><span class="brand-icon">✳</span> match<span class="brand-light">wise</span></a>
+      <span class="nav-tag">SMART CAREER TOOL</span>
+    </nav>
+
+    <header class="hero">
+      <div class="eyebrow"><span class="pulse"></span> YOUR NEXT ROLE, IN FOCUS</div>
+      <h1>Make your resume<br><span>match the moment.</span></h1>
+      <p class="hero-copy">See how closely your resume aligns with a role. Get a clear match score, discover your strongest skills, and spot the gaps worth closing.</p>
+    </header>
+
+    {% if error %}<div class="alert" role="alert">⚠ {{ error }}</div>{% endif %}
+
+    <form class="analyzer-grid" method="POST" enctype="multipart/form-data">
+      <section class="panel upload-panel">
+        <div class="panel-heading">
+          <div><span class="step">01</span><h2>Your resume</h2></div>
+          <span class="file-types">PDF · DOCX · TXT</span>
+        </div>
+        <label class="dropzone" for="resume">
+          <input id="resume" name="resume" type="file" accept=".pdf,.docx,.txt" required>
+          <span class="upload-symbol">↑</span>
+          <strong id="file-label">Drop your resume here</strong>
+          <span class="muted">or <span class="browse">browse files</span></span>
+          <span class="file-limit">Maximum file size: 8 MB</span>
+        </label>
+        <div class="privacy-note"><span>⌑</span> Your resume is processed temporarily and deleted after analysis.</div>
+      </section>
+
+      <section class="panel job-panel">
+        <div class="panel-heading">
+          <div><span class="step">02</span><h2>Target role</h2></div>
+          <span class="required">REQUIRED</span>
+        </div>
+        <label class="sr-only" for="job_description">Job description</label>
+        <textarea id="job_description" name="job_description" placeholder="Paste the job description here...
+
+Include responsibilities, required skills, and qualifications for a more useful comparison." required>{{ request.form.get('job_description', '') if request.method == 'POST' else '' }}</textarea>
+        <div class="textarea-footer"><span>Tip: include the full job listing</span><span id="char-count">0 characters</span></div>
+      </section>
+      <div class="action-row">
+        <p>Ready when you are. Your analysis takes just a moment.</p>
+        <button type="submit" class="analyze-btn">Analyze my match <span>↗</span></button>
+      </div>
+    </form>
+
+    {% if result %}
+    <section class="results" id="results">
+      <div class="results-title"><div><div class="eyebrow">YOUR ANALYSIS</div><h2>The match report</h2></div><span class="complete">✓ ANALYSIS COMPLETE</span></div>
+      <div class="score-card panel">
+        <div class="score-ring" style="--score: {{ result.score }}"><div><strong>{{ result.score }}<small>%</small></strong><span>OVERALL MATCH</span></div></div>
+        <div class="score-copy"><h3>{% if result.score >= 75 %}Strong alignment{% elif result.score >= 50 %}Good starting point{% else %}Room to strengthen{% endif %}</h3>
+          <p>{% if result.score >= 75 %}Your resume shows a strong overlap with this role. Fine-tune the details to make your experience stand out.{% elif result.score >= 50 %}You have some relevant experience. Focus on the missing skills and tailor your achievements to the role.{% else %}Use the skill gaps below as a guide. Highlight relevant experience and consider building the missing capabilities.{% endif %}</p>
+          <div class="mini-stats"><div><strong>{{ result.similarity }}%</strong><span>Text similarity</span></div><div><strong>{{ result.skill_score }}%</strong><span>Skill coverage</span></div><div><strong>{{ result.word_count }}</strong><span>Resume words</span></div></div>
+        </div>
+      </div>
+      <div class="skill-grid">
+        <div class="panel skill-panel"><div class="skill-heading"><h3>Skills that match</h3><span class="count good">{{ result.matched|length }}</span></div>
+          {% if result.matched %}<div class="chips">{% for skill in result.matched %}<span class="chip matched">✓ {{ skill }}</span>{% endfor %}</div>{% else %}<p class="empty">No direct skill matches detected yet.</p>{% endif %}
+        </div>
+        <div class="panel skill-panel"><div class="skill-heading"><h3>Skills to consider adding</h3><span class="count missing">{{ result.missing|length }}</span></div>
+          {% if result.missing %}<div class="chips">{% for skill in result.missing %}<span class="chip missing">＋ {{ skill }}</span>{% endfor %}</div>{% else %}<p class="empty">Great! All detected job skills appear in your resume.</p>{% endif %}
+        </div>
+      </div>
+      <p class="disclaimer">This score is an estimate based on text similarity and a built-in skills list. It is not an ATS score or a hiring prediction. Review the results and tailor your resume honestly.</p>
+    </section>
+    {% endif %}
+    <footer><span>✳ matchwise</span><span>Built to help you move forward.</span></footer>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
